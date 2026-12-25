@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/gloo-foo/testable"
+	"github.com/gloo-foo/testable/assertion"
 
 	command "github.com/gloo-foo/cmd-cat"
 )
@@ -85,4 +86,20 @@ func ExampleCat_numberLines() {
 	// Output:
 	//      1	hello
 	//      2	world
+}
+
+func TestCatPutsEachNumberInSixColumns(t *testing.T) {
+	for name, tt := range map[string]struct {
+		option command.Option
+		want   []string
+	}{
+		"-n": {option: command.CatNumberLines, want: []string{"     1\ta", "     2\t", "     3\tb"}},
+		"-b": {option: command.CatNumberNonBlank, want: []string{"     1\ta", "", "     2\tb"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := testable.TestLines(command.Cat(tt.option), "a\n\nb\n")
+			assertion.NoError(t, err)
+			assertion.Lines(t, got, tt.want)
+		})
+	}
 }

@@ -1,5 +1,10 @@
 package command
 
+import gloo "github.com/gloo-foo/framework"
+
+// Option is one setting of [Cat].
+type Option = gloo.Option[Settings]
+
 // catNumberLinesFlag enables numbering all output lines (-n).
 type catNumberLinesFlag bool
 
@@ -16,29 +21,14 @@ const (
 	CatNoNumberNonBlank catNumberNonBlankFlag = false
 )
 
-// flags is the option set folded from a Cat call's option values.
-type flags struct {
+// Settings is what the options of one [Cat] call select.
+type Settings struct {
 	shouldNumberLines    catNumberLinesFlag
 	shouldNumberNonBlank catNumberNonBlankFlag
 }
 
-// with folds one option value into the flag set. Values of any other type are
-// ignored: cat's line transform takes no positional arguments.
-func (f flags) with(o any) flags {
-	switch v := o.(type) {
-	case catNumberLinesFlag:
-		f.shouldNumberLines = v
-	case catNumberNonBlankFlag:
-		f.shouldNumberNonBlank = v
-	}
-	return f
-}
+// Configure returns the settings with v in effect.
+func (v catNumberLinesFlag) Configure(s Settings) Settings { s.shouldNumberLines = v; return s }
 
-// fold collapses the Cat option values into the flag set.
-func fold(opts []any) flags {
-	var f flags
-	for _, o := range opts {
-		f = f.with(o)
-	}
-	return f
-}
+// Configure returns the settings with v in effect.
+func (v catNumberNonBlankFlag) Configure(s Settings) Settings { s.shouldNumberNonBlank = v; return s }

@@ -16,8 +16,8 @@ type lineNumber uint64
 // Flags:
 //   - CatNumberLines (-n): number all output lines
 //   - CatNumberNonBlank (-b): number non-blank lines only (overrides -n)
-func Cat(opts ...any) gloo.Command[[]byte, []byte] {
-	f := fold(opts)
+func Cat(options ...Option) gloo.Command[[]byte, []byte] {
+	f := gloo.Configure(Settings{}, options...)
 	return patterns.StatefulMap(func() func([]byte) ([]byte, error) {
 		// The factory runs once per Execute, giving each pipeline its own
 		// fresh counter, so a Command is safe to reuse.
@@ -31,14 +31,14 @@ func Cat(opts ...any) gloo.Command[[]byte, []byte] {
 }
 
 // isNumbering reports whether any numbering flag is on (-n or -b).
-func (f flags) isNumbering() bool {
+func (f Settings) isNumbering() bool {
 	return bool(f.shouldNumberLines) || bool(f.shouldNumberNonBlank)
 }
 
 // number transforms one line against the running counter n, returning the
 // rendered line and the counter to carry to the next line. Under -b, blank
 // lines are neither numbered nor counted.
-func (f flags) number(n lineNumber, line []byte) ([]byte, lineNumber) {
+func (f Settings) number(n lineNumber, line []byte) ([]byte, lineNumber) {
 	if bool(f.shouldNumberNonBlank) && len(line) == 0 {
 		return line, n
 	}

@@ -10,9 +10,12 @@ import (
 	command "github.com/gloo-foo/cmd-cat"
 )
 
+// Option is one setting of [Cat].
+type Option = command.Option
+
 // Cat concatenates input to output with optional line numbering; see the
 // command package for the flag set.
-func Cat(opts ...any) gloo.Command[[]byte, []byte] { return command.Cat(opts...) }
+func Cat(options ...Option) gloo.Command[[]byte, []byte] { return command.Cat(options...) }
 
 // -n flag: number all lines
 const NumberLines = command.CatNumberLines
